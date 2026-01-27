@@ -1,0 +1,101 @@
+/*
+This Light class is an extension of the device class, it contains the adjustable and level data fields that are used to get info and set the lights
+*/
+
+public class Light extends Device {
+    // Indicates whether the light level can be adjusted.
+    private boolean adjustable;
+    // Current brightness level of the light (0 to 100).
+    private int level = 100;
+    // Static counter tracking the total number of Light instances created.
+    private static int nbOfLights = 0;
+
+    // Constructor that creates a non-adjustable light with default critical = false.
+    public Light(int id, String name, double maxPowerConsumption) {
+        this(id, name, maxPowerConsumption, false);
+    }
+
+    // Constructor that creates a light with adjustable option and default critical = false.
+    public Light(int id, String name, double maxPowerConsumption, boolean adjustable) {
+        this(id, name, maxPowerConsumption, adjustable, false);
+    }
+
+    // Full constructor allowing initialization of all properties including criticality.
+    public Light(int id, String name, double maxPowerConsumption, boolean adjustable, boolean critical) {
+        super(id, name, maxPowerConsumption, critical); // Call superclass constructor
+        setAdjustable(adjustable); // Set whether light is adjustable
+        nbOfLights++; // Increment static counter of lights
+    }
+
+    // Returns true if the light is adjustable, otherwise false.
+    public boolean isAdjustable() {
+        return adjustable;
+    }
+
+    // Sets whether the light can be adjusted.
+    public void setAdjustable(boolean adjustable) {
+        this.adjustable = adjustable;
+    }
+
+    // Returns the current brightness level of the light.
+    public int getLevel() {
+        return level;
+    }
+
+    // Sets the brightness level, only if it's within 0–100.
+    public void setLevel(int level) {
+        if (level >= 0 && level <= 100) {
+            this.level = level;
+        }
+    }
+
+    // Returns the total number of Light objects created.
+    public static int getNbOfLights() {
+        return nbOfLights;
+    }
+
+    // Turns on the light at full brightness (100%).
+    @Override
+    public void turnOn() {
+        setLevel(100);
+        super.turnOn(); // Call Device's turnOn
+    }
+
+    // Turns on the light at a specified brightness level if adjustable, otherwise defaults to full brightness.
+    public void turnOn(int level) {
+        if (adjustable && level >= 0 && level <= 100) {
+            setLevel(level);
+        } else {
+            setLevel(100);
+        }
+        super.turnOn();
+    }
+
+    // Calculates and returns the current power consumption based on brightness level and power status.
+    @Override
+    public double getCurrentConsumption() {
+        return (getStatus() == 1) ? (getMaxPowerConsumption() * level / 100.0) : 0.0;
+    }
+
+    // Returns a formatted string representing the light’s details.
+    @Override
+    public String toString() {
+        String s = "Light{ id=" + this.getId() + ", name=" + this.getName() + ", status: " + super.getStatus() + ", maximum power consumption = " + super.getMaxPowerConsumption() + ", ";
+
+        if (super.isCritical()) {
+            s += "critical, ";
+        } else {
+            s += "not critical, ";
+        }
+
+        if (this.isAdjustable()) {
+            s += "adjustable, ";
+        } else {
+            s += "not adjustable, ";
+        }
+
+        s += "level=" + this.getLevel() + "}";
+
+        return s;
+    }
+}

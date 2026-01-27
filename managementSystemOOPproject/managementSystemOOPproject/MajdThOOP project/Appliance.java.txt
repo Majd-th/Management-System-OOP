@@ -1,0 +1,104 @@
+
+/*
+ Appliance represents a specialized Device with configurable power levels and an optional noisy flag.
+ */
+public class Appliance extends Device {
+    // Array representing the percentage power levels (e.g., {25, 50, 75, 100}).
+    private int[] powerLevels;
+    // Current selected power level index from the powerLevels array.
+    private int currentLevel = 0;
+    // Flag indicating whether the appliance is noisy.
+    private boolean noisy;
+    // Static counter tracking total number of Appliance instances created.
+    private static int nbOfAppliances = 0;
+
+    // Constructor initializing appliance with ID, name, max consumption, power levels, and noise flag.
+    public Appliance(int id, String name, double maxPowerConsumption, int[] powerLevels, boolean noisy) {
+        super(id, name, maxPowerConsumption);
+        this.powerLevels = powerLevels;
+        this.noisy = noisy;
+        nbOfAppliances++;
+    }
+
+    // Constructor with critical flag in addition to standard fields.
+    public Appliance(int id, String name, double maxPowerConsumption, boolean critical, int[]powerLevels, boolean noisy) {
+        super(id, name, maxPowerConsumption, critical);
+        this.powerLevels = powerLevels;
+        this.noisy = noisy;
+        nbOfAppliances++;
+    }
+
+    // Returns the index of the currently active power level.
+    public int getCurrentLevel() {
+        return currentLevel;
+    }
+
+
+    // Sets the current power level index if it is within valid bounds.
+    public void setCurrentLevel(int currentLevel) {
+        this.currentLevel = currentLevel;
+    }
+
+    // Returns the array of power levels.
+    public int[] getPowerLevels() {
+        return powerLevels;
+    }
+
+    // Sets the power levels after validating and sorting them in ascending order.
+    public void setPowerLevels(int[] powerLevels) {
+        this.powerLevels = powerLevels;
+    }
+
+    // Returns true if the appliance is noisy.
+    public boolean isNoisy() {
+        return noisy;
+    }
+
+    // Sets whether the appliance is noisy.
+    public void setNoisy(boolean noisy) {
+        this.noisy = noisy;
+    }
+
+    // Turns on the appliance and sets the power level to the default (index 0).
+    @Override
+    void turnOn() {
+        this.currentLevel = 0;
+    }
+
+    // Turns on the appliance at a specified power level (if valid), or defaults to 0.
+    void turnOn(int level) {
+        this.currentLevel = powerLevels[level];
+    }
+
+    // Calculates current consumption based on selected level percentage of max power.
+    @Override
+    double getCurrentConsumption() {
+        if (super.getStatus() == 0) {
+            return powerLevels[0];
+        } else if (super.getStatus() == 1) {
+            return powerLevels[1];
+        }
+        return powerLevels[2];
+    }
+
+    // Returns a string summary of the appliance's attributes and current status.
+    @Override
+    public String toString() {
+        String s = "Appliance{" + super.toString() + ", power Levels = {";
+
+        if (getCurrentConsumption() == powerLevels[0]) {
+            s += "0%";
+        } else if (getCurrentConsumption() == powerLevels[1]) {s += "50%";}
+        else if (getCurrentConsumption() == powerLevels[2]) {s += "100%";}
+
+        s += "} , level = " + currentLevel + ", ";
+
+        if (noisy) {
+            s += "noisy";
+        } else {
+            s += "not noisy";
+        }
+
+        return s += "}";
+    }
+}

@@ -1,0 +1,202 @@
+/*
+ This class acts as the central controller for the Smart House Power Management System.
+ It manages rooms, devices, users (admin and user), day/night modes, power limitations,
+ and device activation logic based on time and power constraints.
+*/
+
+import java.util.ArrayList;
+
+public class ManagementSystem {
+
+    private String adminPassword; // Stores the admin access password.
+    private String userPassword; // Stores the user access password.
+    private ArrayList<Room> rooms = new ArrayList<Room>(); // Holds the list of rooms in the system.
+    private double maxAllowedPower = 10000; // Represents the maximum power usage allowed in the system.
+    private boolean day = true; // Indicates whether the system is in day mode (true) or night mode (false).
+    private ArrayList<Device> waitingListDay = new ArrayList<Device>(); // List of devices waiting for activation in day mode.
+    private ArrayList<Device> waitingListPower = new ArrayList<Device>(); // List of devices waiting due to power constraints.
+
+    public ManagementSystem(String adminPassword, String userPassword) {
+        this.adminPassword = adminPassword; // Sets the default admin password (hardcoded).
+        this.userPassword = userPassword; // Sets the default user password (hardcoded).
+    }
+
+    public boolean passwordValid(String password) {
+        if (password.length() < 8) return false; // Ensures password is at least 8 characters long.
+
+        boolean hasUpper = false; // Flag for uppercase character.
+        boolean hasLower = false; // Flag for lowercase character.
+        boolean hasDigit = false; // Flag for digit.
+
+        for (int i = 0; i < password.length(); i++) {
+            char ch = password.charAt(i);
+            if (Character.isUpperCase(ch))
+                hasUpper = true; // Check for uppercase.
+            else if (Character.isLowerCase(ch))
+                hasLower = true; // Check for lowercase.
+            else if (Character.isDigit(ch))
+                hasDigit = true; // Check for digit.
+
+            if (hasUpper && hasLower && hasDigit)
+                return true; //if all conditions met.
+        }
+        return false;
+    }
+    public void setAdminPassword(String adminPassword) {
+        if (passwordValid(adminPassword))
+            this.adminPassword = adminPassword; // Sets the password if all criteria are met.
+        else System.out.println("Password doesn't meet the conditions!");
+    }
+
+    public String getAdminPassword() {
+        return adminPassword;
+    }
+
+    public String getUserPassword() {
+        return userPassword;
+    }
+
+    public void setUserPassword(String userPassword) {
+        if (passwordValid(userPassword))
+            this.userPassword = userPassword; // Sets the password if it meets criteria.
+        else System.out.println("Password doesn't meet the conditions!");
+    }
+
+    public ArrayList<Room> getAllRooms() {
+        return this.rooms;
+    }
+
+    public boolean isDay() {
+        return this.day;
+    }
+
+    public ArrayList<Device> getDayWaitingList() {
+        return this.waitingListDay;
+    }
+
+    public ArrayList<Device> getPowerWaitingList() {
+        return this.waitingListPower;
+    }
+
+    public void displaySummaryAllRooms(){
+        String summary = "";
+        int counter = 1; // number of the first room =1
+        for(Room r : this.rooms){
+            summary += "Room " + counter + ": \n " + r.toBreifString() + "\n";
+            counter++; // Increment it after each room
+        }
+        System.out.println(summary);
+    }
+
+    public void displayDetailsOneRoom(String code) {
+        String detailsForOneRoom = "";
+        for (Room r : this.rooms) {
+            if (r.getCode().equals(code)) {
+                detailsForOneRoom += r.toBreifString(); // Appends the brief description if room code matches.
+            }
+        }
+        System.out.println(detailsForOneRoom);
+    }
+
+    public void addRoom(Room r) {
+        double totalPower = 0;
+        if (this.rooms.isEmpty()) {
+            this.rooms.add(r);
+        } else {
+            for (Room r1 : this.rooms) {
+                totalPower += r1.getCurrentConsumption(); // Add the current consumption of each room(r1) to the total power
+            }
+            if (totalPower + r.getCurrentConsumption() < maxAllowedPower) {
+                rooms.add(r); // Adds the room if the new total power is within the allowed limit.
+            }
+        }
+    }
+
+    public void removeRoom(String code) {
+        for (Room r : rooms) {
+            if (r.getCode().equals(code)) {
+                rooms.remove(r); // Removes the room if the code matches.
+            }
+        }
+    }
+
+    public void setDayTime() {
+        this.day = true; // Sets the system mode to day.
+    }
+
+    public void setNightTime() {
+        this.day = false; // Sets the system mode to night.
+    }
+
+    public boolean turnOnDevice(String roomCode, int deviceCode) {
+        for (Room room : this.rooms) {
+            if (room.getCode().equals(roomCode)) {
+                Device foundDevice = room.searchDeviceById(deviceCode);
+                if (foundDevice != null) {
+                    foundDevice.turnOn(); // Turns on the device if found.
+                    return  true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean turnOffDevice(String roomCode, int deviceCode) {
+        for (Room room : this.rooms) {
+            if (room.getCode().equals(roomCode)) {
+                Device foundDevice = room.searchDeviceById(deviceCode);
+                if (foundDevice != null) {
+                    foundDevice.turnOff(); // Turns off the device forcefully if found.
+                    return  true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public void shutDownOneRoom(String roomCode) {
+        for (Room room : this.rooms) {
+            if (room.getCode().equals(roomCode)) {
+                ArrayList<Device> deviceList = room.getDevicesList();
+                for (Device device : deviceList) {
+                    device.turnOff(); // Turns off all devices in the matched room.
+                }
+            }
+        }
+    }
+
+    public void shutDownAllDevices() {
+        for (Room room : this.rooms) {
+            for (Device device : room.getDevicesList()) {
+                device.turnOff(); // Turns off all devices in all rooms.
+            }
+        }
+    }
+
+    public Room searchRoomByCode(String roomCode) {
+        for (Room room : this.rooms) {
+            if (room.getCode().equals(roomCode)) {
+                return room; // Returns the matching room if found.
+            }
+        }
+        return null; // Returns null if no match is found.
+    }
+
+    public Device searchDeviceById(int deviceCode) {
+        for (Room room : this.rooms) {
+            for (Device device : room.getDevicesList()) {
+                if (device.getId() == deviceCode) {
+                    return device; // Returns the matching device if found.
+                }
+            }
+        }
+        return null; // Returns null if device not found in any room.
+    }
+
+    public void displayInfo() {
+        System.out.println("Info of every room in the household:");
+        for (Room room : this.rooms) {
+            System.out.println(room.toString()); // Prints the detailed info of each room.
+        }
+    }
+}

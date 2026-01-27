@@ -1,0 +1,135 @@
+/*
+The Device class represents electronic devices that have ids, status, max consumption, critical data fields that define a device
+*/
+
+public class Device {
+
+    // Unique identifier for the device (between 100–999).
+    private int id;
+
+    // Name of the device.
+    private String name;
+
+    // Current status: 0 = Off, 1 = On, 2 = Standby.
+    private int status;
+
+    // Maximum power consumption in watts.
+    private double maxPowerConsumption = 50;
+
+    // Indicates whether the device is critical (essential and should stay on).
+    private boolean critical;
+
+    // Array used to ensure each device ID is unique within the allowed range.
+    private static int[] uniqueid = new int[899];
+
+    // Constants representing device statuses.
+    private static final int On = 1;
+    private static final int Off = 0;
+    private static final int StandBy = 2;
+
+    // Constructor to initialize device with id, name, and max consumption.
+    public Device(int id, String name, double maxPowerConsumption) {
+        this(id, name, maxPowerConsumption, false);
+    }
+
+    // Constructor to initialize device with id, name, max consumption, and criticality.
+    public Device(int id, String name, double maxPowerConsumption, boolean critical) {
+        setId(id);
+        setMaxPowerConsumption(maxPowerConsumption);
+        setName(name);
+        setCritical(critical);
+    }
+
+    // Returns true if the device is marked as critical.
+    public boolean isCritical() {
+        return critical;
+    }
+
+    // Sets the critical flag for the device.
+    public void setCritical(boolean critical) {
+        this.critical = critical;
+    }
+
+    // Returns the unique ID of the device.
+    public int getId() {
+        return id;
+    }
+
+    // Sets the device ID if it's between 100 and 999 and not already used.
+    public void setId(int id) {
+        if (id >= 100 && id <= 999) {
+            if (uniqueid[id - 100] == 0) {
+                uniqueid[id - 100]++;
+                this.id = id;
+            }
+        } else {
+            this.id = 0; // fallback for invalid ID
+        }
+    }
+
+    // Returns the maximum power the device can consume.
+    public double getMaxPowerConsumption() {
+        return maxPowerConsumption;
+    }
+
+    // Sets the maximum power consumption.
+    public void setMaxPowerConsumption(double maxPowerConsumption) {
+        this.maxPowerConsumption = maxPowerConsumption;
+    }
+
+    // Returns the name of the device.
+    public String getName() {
+        return name;
+    }
+
+    // Sets the name of the device.
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    // Returns the current status of the device (On, Off, or Standby).
+    public int getStatus() {
+        return status;
+    }
+
+    // Sets the current status of the device.
+    public void setStatus(int status) {
+        this.status = status;
+    }
+
+    // Turns the device on by setting its status to On.
+    void turnOn() {
+        this.status = On;
+    }
+
+    // Turns the device off by setting its status to Off.
+    void turnOff() {
+        this.status = Off;
+    }
+
+    // Calculates and returns current power usage based on status.
+    double getCurrentConsumption() {
+        return (status == On) ? maxPowerConsumption : 0;
+    }
+
+    // Returns a string representation of the device including ID, name, status, power, and criticality.
+    @Override
+    public String toString() {
+        String s = "id = " + id + ", name = " + name + ", status = ";
+
+        switch (status) { 
+            case 1: s += "On"; break;
+            case 0: s += "Off"; break;
+            case 2: s+= "Standby"; break;
+        }
+
+        s += ", maxPowerConsumption = " + maxPowerConsumption + ", ";
+
+        if (critical) {
+            s += "critical";
+        } else s += "not critical";
+
+        return s;
+    }
+}
+

@@ -1,0 +1,298 @@
+/*
+This is the main class, were the menu will be presented(Admin and User Menu) 
+each having their own unique access limitations.
+*/
+
+import java.util.Scanner;
+import java.util.ArrayList;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.println("\t------Welcome to the Home Management System------");
+
+        // setting up basics for the household
+        int[] powerLevels = new int[3];
+        Room r = new Room("1","Room 1");
+        Device d = new Device(101,"Computer",100.0);
+        Appliance a = new Appliance(102,"phone",20.0,powerLevels,true);
+        Light l = new Light(103,"lamp",5.0,true);
+
+        ManagementSystem ms = new ManagementSystem("admin", "user");
+        System.out.println("Your Admin password is \"admin\" and your user password is \"user\"");
+
+        // while loop to display the main menu
+        while (true) {
+            System.out.println("A: Login as Admin\nB: Login as User\nC: Exit");
+            char choice = sc.next().charAt(0);
+
+            //admin mode
+            if (choice == 'A' || choice == 'a') {
+                System.out.println("Enter admin password: ");
+                String APassword = sc.next();
+                if (ms.getAdminPassword().equals(APassword)) {
+                    System.out.println("1. Change admin and user passwords\n" +
+                            "2. Change power mode to one of the three possible modes\n" +
+                            "3. Set day/time mode\n" +
+                            "4. Add/Delete/Search a room\n" +
+                            "5. Add/Delete/Search a device\n" +
+                            "6. Exit admin mode");
+                    int admChoice = sc.nextInt();
+
+                    switch (admChoice) {
+                        case 1:
+                            System.out.println("Enter new admin password:\n(Minimum 8 character, has an uppercase letter, lowercase letter, and a digit)");
+                            String adminPassword = sc.next();
+                            ms.setAdminPassword(adminPassword);
+                            System.out.println("Enter new user password:\n(Minimum 8 character, has an uppercase letter, lowercase letter, and a digit)");
+                            String userPassword = sc.next();
+                            ms.setUserPassword(userPassword);
+                            break;
+
+                        case 2:
+                            System.out.println("Enter power mode(On, Off, StandBy");
+                            String mode = sc.next();
+                            System.out.print("Enter id for the device:");
+                            int id = sc.nextInt();
+                            switch (mode) {
+                                case "StandBy" -> ms.searchDeviceById(id).setStatus(2);
+                                case "On" -> ms.searchDeviceById(id).setStatus(1);
+                                case "Off" -> ms.searchDeviceById(id).setStatus(0);
+                            }
+                            break;
+                        case 3:
+                            System.out.println("Set time mode (Day, Night)");
+                            String day = sc.next();
+                            if (day.equals("Night")) {
+                                ms.setNightTime();
+                            } else {
+                                ms.setDayTime();
+                            }
+                            break;
+                        case 4:
+                            System.out.print("Enter a choice to edit rooms (Add/Delete/Search): ");
+                            String roomChoice = sc.next();
+                            switch (roomChoice) {
+                                case "Add":
+                                case "add":
+                                    System.out.print("Enter room code: ");
+                                    String roomId = sc.next();
+                                    System.out.print("Enter description: ");
+                                    String description = sc.next();
+                                    Room newRoom = new Room(roomId, description);
+                                    ms.addRoom(newRoom);
+                                    break;
+
+                                case "Delete":
+                                case "delete":
+                                    System.out.print("Enter room code: ");
+                                    String delRoomId = sc.next();
+                                    ms.removeRoom(delRoomId);
+                                    break;
+
+                                case "Search":
+                                case "search":
+                                    System.out.print("Enter room code: ");
+                                    String searchRoomId = sc.next();
+                                    ms.displayDetailsOneRoom(searchRoomId);
+                                    break;
+                            }
+                            break;
+
+                        case 5:
+                            System.out.print("Enter a choice to edit devices (Add/Delete/Search): ");
+                            String deviceChoice = sc.next();
+                            System.out.print("Enter a room code: ");
+                            String roomId = sc.next();
+
+                            switch (deviceChoice) {
+                                case "Add":
+                                case "add":
+                                    System.out.println("Do you want to enter a light or appliance? (Light or Appliance)");
+                                    String dtype = sc.next();
+                                    if (dtype.equals("Light") || dtype.equals("light")) {
+                                        System.out.print("Enter id: ");
+                                        int id1 = sc.nextInt();
+                                        System.out.print("Enter name: ");
+                                        String name = sc.next();
+                                        System.out.println("Enter max power consumption: ");
+                                        double maxPowerConsumption = sc.nextDouble();
+                                        Light light = new Light(id1, name, maxPowerConsumption);
+                                        ms.searchRoomByCode(roomId).addDevice(light);
+                                    } else {
+                                        System.out.print("Enter id: ");
+                                        int id1 = sc.nextInt();
+                                        System.out.print("Enter name: ");
+                                        String name = sc.next();
+                                        System.out.print("Enter max power consumption: ");
+                                        double maxPowerConsumption = sc.nextDouble();
+                                        System.out.println("Is it loud? (Y/N)");
+                                        char noisy = sc.next().charAt(0);
+                                        boolean noise;
+                                        noise = noisy == 'Y';
+                                        Appliance appliance = new Appliance(id1, name, maxPowerConsumption, powerLevels, noise);
+                                    }
+                                    break;
+
+                                case "Delete":
+                                case "delete":
+                                    System.out.print("Enter device ID: ");
+                                    int delDeviceId = sc.nextInt();
+                                    Device delDevice = ms.searchDeviceById(delDeviceId);
+                                    if (delDevice != null) {
+                                        r.removeDevice(delDevice);
+                                    } else {
+                                        System.out.println("Device not found");
+                                    }
+                                    break;
+
+                                case "Search":
+                                case "search":
+                                    System.out.println("Enter device ID: ");
+                                    int searchDeviceId = sc.nextInt();
+                                    Device foundDevice = ms.searchDeviceById(searchDeviceId);
+                                    if (foundDevice != null) {
+                                        System.out.println("Device found. Details: ");
+                                        System.out.println(foundDevice.toString());
+                                    } else {
+                                        System.out.println("Device not found");
+                                    }
+                                    break;
+                            }
+                            break;
+
+                        default:
+                            System.out.println("Exiting admin mode");
+                    }
+                }else {
+                    System.out.println("Incorrect password!");
+                }
+            // user/control mode
+            } else if (choice == 'B' || choice == 'b') {
+                System.out.print("Enter user password:");
+                String userPassword = sc.next();
+                if (userPassword.equals(ms.getUserPassword())) {
+                    System.out.println("1. Check all rooms info\n" +
+                            "2. Check all devices info\n" +
+                            "3. Check all running devices\n" +
+                            "4. Check all standby devices in the day waiting list\n" +
+                            "5. Check all standby devices in the power waiting list\n" +
+                            "6. Search for a given room\n" +
+                            "7. Search for a given device\n" +
+                            "8. Turn on/ Turn off a device\n" +
+                            "9. Turn off all devices from one specific room\n" +
+                            "10. Turn off all devices in the house\n" +
+                            "11. Check current power consumption\n" +
+                            "12. Set day/night mode\n" +
+                            "13. Exit control mode");
+                    int userChoice = sc.nextInt();
+
+                    switch (userChoice) {
+                        case 1:
+                            ms.displaySummaryAllRooms();
+                            break;
+
+                        case 2:
+                            ArrayList<Room> allRooms = ms.getAllRooms();
+                            for (Room room : allRooms) {
+                                System.out.println(room.toString());
+                            }
+                            break;
+
+                        case 3:
+                            ArrayList<Room> allRoom = ms.getAllRooms();
+                            for (Room room : allRoom) {
+                                ArrayList<Device> allDevicesInRoom = room.getDevicesList();
+                                for (Device device : allDevicesInRoom) {
+                                    if (device.getStatus() == 1) {
+                                        System.out.println(device.toString());
+                                    }
+                                }
+                            }
+                            break;
+
+                        case 4:
+                            ArrayList<Device> dayWaitList = ms.getDayWaitingList();
+                            for (Device device : dayWaitList) {
+                                System.out.println(device.toString());
+                            }
+                            break;
+
+                        case 5:
+                            ArrayList<Device> powerWaitingList = ms.getPowerWaitingList();
+                            for (Device device : powerWaitingList) {
+                                System.out.println(device.toString());
+                            }
+                            break;
+
+                        case 6:
+                            System.out.print("Enter room code: ");
+                            String roomId = sc.next();
+                            System.out.println(ms.searchRoomByCode(roomId).toString());
+                            break;
+
+                        case 7:
+                            System.out.print("Enter device ID: ");
+                            int deviceId = sc.nextInt();
+                            System.out.println(ms.searchDeviceById(deviceId).toString());
+                            break;
+
+                        case 8:
+                            System.out.print("Enter room code: ");
+                            String roomId2 = sc.next();
+                            System.out.print("Enter device ID: ");
+                            int deviceId2 = sc.nextInt();
+                            if (ms.searchDeviceById(deviceId2) != null || ms.searchDeviceById(deviceId2).getStatus() == 1) {
+                                if (ms.turnOffDevice(roomId2, deviceId2)) {
+                                    System.out.println("Device turned off");
+                                }
+                            } else {
+                                if (ms.turnOnDevice(roomId2, deviceId2)) {
+                                    System.out.println("Device turned on");
+                                }
+                            }
+                            break;
+
+                        case 9:
+                            System.out.print("Enter room code: ");
+                            String roomId3 = sc.next();
+                            ms.shutDownOneRoom(roomId3);
+                            break;
+
+                        case 10:
+                            System.out.println("Shutting down all devices...");
+                            ms.shutDownAllDevices();
+                            break;
+
+                        case 11:
+                            ArrayList<Room> allRooms1 = ms.getAllRooms();
+                            double currentCon = 0;
+                            for (Room room : allRooms1) {
+                                currentCon += room.getCurrentConsumption();
+                            }
+                            break;
+
+                        case 12:
+                            //checks whether it is day or night and accordingly changes to the opposite
+                            if (ms.isDay()) {
+                                System.out.print("Setting to night mode");
+                                ms.setNightTime();
+                            } else {
+                                System.out.print("Setting to day mode");
+                                ms.setDayTime();
+                            }
+                            break;
+
+                        default:
+                            System.out.print("Exiting control mode...");
+                    }
+                } else {
+                    System.out.println("Incorrect Password!");
+                }
+            }else {
+                System.out.println("Exiting application. Thank you.");
+                break;
+            }
+        }
+    }
+}

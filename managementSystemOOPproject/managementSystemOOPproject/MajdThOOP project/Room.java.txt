@@ -1,0 +1,114 @@
+/*
+This is the room class, it contains multiple devices each having their code and discription.
+*/
+
+import java.util.ArrayList;
+
+public class Room {
+
+    private String code; // Stores a unique identifier for the room.
+    private String description; // Stores a textual description of the room.
+    private ArrayList<Device> devicesList; // Holds a list of devices assigned to the room.
+
+    // Constructor
+    public Room(String code, String description) {
+        setCode(code); // Initializes the room code using a setter method.
+        setDescription(description); // Initializes the room description using a setter method.
+        setDevicesList(new ArrayList<>()); // Initializes an empty list to store devices in the room.
+    }
+
+    // Getters and Setters
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public ArrayList<Device> getDevicesList() {
+        return devicesList;
+    }
+
+    public void setDevicesList(ArrayList<Device> devicesList) {
+        this.devicesList = devicesList;
+    }
+
+    // Methods
+
+    public int getNbLights() {
+        int count = 0;
+        for (Device device : devicesList) {
+            if (device instanceof Light) { // Checks if the device is an instance of Light.
+                count++;  // if true count ++
+            }
+        }
+        return count;
+    }
+
+    public int getNbAppliances() {
+        int count = 0;
+        for (Device device : devicesList) {
+            if (device instanceof Appliance) { // Checks if the device is an instance of Appliance.
+                count++;// if count ++
+            }
+        }
+        return count;
+    }
+
+    public double getCurrentConsumption() {
+        double totalConsumption = 0.0;
+        for (Device device : devicesList) {
+            totalConsumption += device.getCurrentConsumption();
+        }// advanced for loop to add each device's current consumption to the total.
+
+        return totalConsumption;
+    }
+
+    public void addDevice(Device d) {
+//Put a constraint on device d to check if its null
+        if (d != null) { // Ensures the device to add is not null.
+            devicesList.add(d); // Adds the device to the room's device list.
+        }
+    }
+
+    public void removeDevice(Device d) {
+        devicesList.remove(d); //  method to remove a specified device from the arraylist(room's list).
+    }
+
+    public Device searchDeviceById(int id) {
+        for (Device device : devicesList) {
+            if (device.getId() == id) {
+// Compares each device's ID to the given ID if true device is returned
+                return device;
+            }
+        }
+        return null; // Returns null if no device with the given ID is found.
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder(); // Creates a StringBuilder to construct a detailed room description.
+        sb.append("Room Code: ").append(code)
+                .append("\nDescription: ").append(description)
+                .append("\nDevices:\n");
+        for (Device device : devicesList) {
+            sb.append(device.toString()).append("\n"); // Appends the string representation of each device.
+        }
+            return sb.toString(); // Returns the full room description string.
+    }
+        public String toBreifString() {
+            return "Room Code: " + code +
+                    ", Total Devices: " + devicesList.size() +
+                    ", Lights: " + getNbLights() +
+                    ", Appliances: " + getNbAppliances(); // Returns a summary of room info including device counts.
+        }
+    }
